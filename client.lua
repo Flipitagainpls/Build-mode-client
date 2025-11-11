@@ -1,3 +1,5 @@
+-- SERVICES
+
 local Debris = game:GetService("Debris")
 local replicatedStorage = game:GetService'ReplicatedStorage'
 local userInputService = game:GetService'UserInputService'
@@ -11,6 +13,8 @@ local deleteObject = communications.RemoteFunctions.DeleteObject
 
 local localPlayer = game:GetService'Players'.LocalPlayer
 
+-- UI SETUP
+
 local playerGUI = localPlayer.PlayerGui
 
 local buildModeInterface = playerGUI:WaitForChild'BuildMode'
@@ -23,6 +27,8 @@ local X = buildModeUserInterface.Frame.X
 local EDM_BUTTON = buildModeUserInterface.ExitDeleteMode
 local deleteButton = buildModeUserInterface.Frame.Delete
 
+-- MODULAR SETUP
+
 local Event = require(replicatedStorage.Modules.Events)
 local Janitor = require(replicatedStorage.Modules.Janitor).new()
 
@@ -30,9 +36,13 @@ local UtilityModule = require(script['#MODULES'].BuildmodeUtilities)
 
 local Mouse = localPlayer:GetMouse()
 
-local placeCooldown = {}
+-- DICTIONARIES / ARRAYS
 
+local placeCooldown = {}
 local renderStep = {}
+
+-- VALUE SETUPS
+
 local Object = nil
 local DeletingObject = nil
 local buttonActivated = false
@@ -41,6 +51,8 @@ local Deleting = false
 local StateCheck = false
 local gridUnit = 3
 local mouseMove
+
+-- RETURNS THE BOOLEAN TO CHECK IF THE CHARACTER IS IN BUILD MODE OR NOT
 
 function returnType()
     local Character = localPlayer.Character
@@ -58,6 +70,8 @@ function returnType()
     end
 end
 
+-- GETS THE PROPORTIONS OF THE BUILD CANVAS
+
 function CalcCanvas(canvas)
 	local canvasSize = canvas.textplot.Size
 
@@ -70,6 +84,8 @@ function CalcCanvas(canvas)
 
 	return cf, size
 end
+
+-- PLACES AND GETS OBJECT DATA WITHIN THE PLOT CANVAS
 
 function CalcPlacementCFrame(model, position, canvas)
 	local cf, size = CalcCanvas(canvas)
@@ -93,22 +109,7 @@ function CalcPlacementCFrame(model, position, canvas)
 	return cf * CFrame.new(x, y, -modelSize.y/2) * CFrame.Angles(-math.pi / 2, rotation, 0)
 end
 
---[[function isColliding(model)
-	local isColliding = false
-
-	local touch = model.PrimaryPart.Touched:Connect(function() end)
-	local touching = model.PrimaryPart:GetTouchingParts()
-
-	for i = 1, #touching do
-		if (not touching[i]:IsDescendantOf(model)) then
-			isColliding = true
-			break
-		end
-	end
-
-	touch:Disconnect()
-	return isColliding
-end]]
+-- SIMPLE CHECK TO MAKE SURE THE ITEM IS NOT COLLIDING WITH ANOTHER 
 
 function isColliding(model)
 	local isColliding = false
@@ -123,6 +124,8 @@ function isColliding(model)
 	return isColliding
 end
 
+-- RAYCAST TO MAKE SURE THE ITEM STAYS STUCK TO THE NEAREST GROUND
+
 function mouseRaycast()
 	local camera = workspace.CurrentCamera
 	local unitRay = camera:ViewportPointToRay(Mouse.X, Mouse.Y)
@@ -136,6 +139,8 @@ function mouseRaycast()
 		return raycastResult.Instance
 	end
 end
+
+-- ACTIVATE THE ITEM SELECTION (HANDLES ALL THE PROPER CHECKS FOR THE ITEM ASWELL)
 
 function activateItemSelection()
     local Character = localPlayer.Character
@@ -196,15 +201,7 @@ function activateItemSelection()
                             end 
                             print(newAsset.Name)
                             coroutine.wrap(function(...)
-
-
                                 table.insert(renderStep, runService.RenderStepped:Connect(function()
-
-                                --[[local raycast = workspace:Raycast(Mouse.Hit.Position + Vector3.new(0, 5, 0), Vector3.new(0, -100, 0), raycastParams) 
-								if raycast then	 
-									newAsset:PivotTo(CFrame.new(raycast.Position + Vector3.new(0, newAsset.PrimaryPart.Size.Y / 2, 0)))  
-									Canplace = true  
-								end]]
 
                                     local canvas 
 
@@ -238,6 +235,7 @@ function activateItemSelection()
     end
 end
 
+-- OPENS THE BUILD MODE FRAME
 
 Event.BindToEvent(BuildmodeButton, 'MouseButton1Click', function()
     local _Waiting_ = playerGUI:WaitForChild'Waiting'
@@ -291,6 +289,8 @@ Event.BindToEvent(BuildmodeButton, 'MouseButton1Click', function()
         
     end
 end)
+
+-- SIMPLE UI EFFECTS
 
 Event.BindToEvent(BuildmodeButton, 'MouseEnter', function()
     
@@ -374,6 +374,8 @@ EDM_BUTTON.Activated:Connect(function()
     end
 end)
 
+-- HANDLES THE CLOSING AND MAKING SURE NOTHING IS BUGGED
+
 function pressClose()
     
     if buildModeUserInterface.Frame.Visible then
@@ -422,6 +424,8 @@ function pressClose()
     end
 end
 
+-- HANDLES THE DELETING FUNCTION (JUST SETUP NO EXTRAS NOW)
+
 function pressDelete()
     if localPlayer.Character:GetAttribute('BuildMode') == true then
         EDM_BUTTON.Visible = true
@@ -445,6 +449,8 @@ Event.BindToEvent(userInputService, 'InputBegan', function(input, processed)
         end
     end
 end)
+
+-- HANDLES OBJECT PLACING WHILE INTERACTING WITH THE SERVER
 
 Event.BindToEvent(Mouse, 'Button1Down', function()
     if not placeCooldown[localPlayer] then
@@ -520,6 +526,8 @@ Event.BindToEvent(Mouse, 'Button1Down', function()
     end
 end)
 
+-- HANDLES OBJECT DRAGGING AND MAKING SURE THE OBJECT STAYS WITHIN BOUNDS / CALC CANVAS
+
 function mousemove()
 	if not (localPlayer:GetAttribute('Deleting') == true) then return end
 	if not (localPlayer.Character:GetAttribute('BuildMode') == true) then return end
@@ -578,6 +586,8 @@ function mousemove()
 end
 
 mouseMove = Mouse.Move:Connect(mousemove)
+
+-- CLEANUPS
 
 local Humanoid = localPlayer.Character.Humanoid :: Humanoid
 
